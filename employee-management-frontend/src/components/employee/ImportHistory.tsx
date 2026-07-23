@@ -15,6 +15,13 @@ import {
 import { useRouter } from "next/navigation";
 import { ImportHistoryType } from "@/types/importHistory";
 
+interface ImportHistoryStats {
+  total: number;
+  valid: number;
+  invalid: number;
+  pending: number;
+}
+
 interface ImportHistoryProps {
   records: ImportHistoryType[];
 
@@ -37,6 +44,7 @@ interface ImportHistoryProps {
 
   jobStatus: "processing" | "completed";
   progress: number;
+  stats: ImportHistoryStats;
 }
 
 export default function ImportHistory({
@@ -44,6 +52,7 @@ export default function ImportHistory({
 
   jobStatus,
   progress,
+  stats,
 
   year,
   month,
@@ -76,19 +85,7 @@ export default function ImportHistory({
     totalItems
   );
 
-  const total = records.length;
-  
-  const valid = records.filter(
-    (x) => x.status === "valid"
-  ).length;
-
-  const pending = records.filter(
-    (x) => x.status === "pending"
-  ).length;
-
-  const invalid = records.filter(
-    (x) => x.status === "invalid"
-  ).length;
+  const { total, valid, invalid, pending } = stats;
 
   const router = useRouter();
 
@@ -319,23 +316,23 @@ export default function ImportHistory({
               </th>
 
               <th className="px-5 py-3">
-                Mã đối tượng
+                Mã nhân viên
               </th>
 
               <th className="px-5 py-3">
-                Diễn giải
+                Họ
               </th>
 
               <th className="px-5 py-3">
-                Nộp phí tháng
+                Tên
               </th>
 
               <th className="px-5 py-3">
-                Ngày hạch toán
+                Phòng ban
               </th>
 
               <th className="px-5 py-3">
-                Số chứng từ
+                Email
               </th>
 
               <th className="px-5 py-3">
@@ -343,11 +340,11 @@ export default function ImportHistory({
               </th>
 
               <th className="px-5 py-3">
-                Số thu
+                Số điện thoại
               </th>
 
               <th className="px-5 py-3">
-                Số chi
+                Địa chỉ
               </th>
 
             </tr>
@@ -368,23 +365,23 @@ export default function ImportHistory({
                 </td>
 
                 <td className="px-5 py-3">
-                  {item.code}
+                  {item.employeeCode}
                 </td>
 
                 <td className="px-5 py-3">
-                  {item.description}
+                  {item.lastName}
                 </td>
 
                 <td className="px-5 py-3">
-                  {item.month}
+                  {item.firstName}
                 </td>
 
                 <td className="px-5 py-3">
-                  {item.accountingDate}
+                  {item.department}
                 </td>
 
                 <td className="px-5 py-3">
-                  {item.voucher}
+                  {item.email}
                 </td>
 
                 <td className="px-5 py-3 align-top">
@@ -430,11 +427,11 @@ export default function ImportHistory({
                     </td>
 
                 <td className="px-5 py-3">
-                  {item.amountIn}
+                  {item.phone}
                 </td>
 
                 <td className="px-5 py-3">
-                  {item.amountOut}
+                  {item.address}
                 </td>
 
               </tr>

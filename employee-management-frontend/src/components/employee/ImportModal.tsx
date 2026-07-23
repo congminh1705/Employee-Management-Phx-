@@ -3,6 +3,9 @@
 import { useRef, useState } from "react";
 import { Upload, X, FileSpreadsheet } from "lucide-react";
 
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5001";
+
 interface ImportModalProps {
   open: boolean;
   onClose: () => void;
@@ -26,6 +29,65 @@ export default function ImportModal({
 
   const [selectedFile, setSelectedFile] =
     useState<File | null>(null);
+
+  const [uploading, setUploading] =
+    useState(false);
+
+  const [uploadError, setUploadError] =
+    useState<string | null>(null);
+
+  const [uploadSuccess, setUploadSuccess] =
+    useState(false);
+
+  async function handleUpload(file: File) {
+    setUploading(true);
+    setUploadError(null);
+    setUploadSuccess(false);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const response = await fetch(`${API_URL}/imports/upload`, {
+        method: "POST",
+        body: formData,
+      });
+
+      const body = await response.json().catch(() => null);
+
+      if (!response.ok || !body?.success) {
+        const message =
+          Array.isArray(body?.errors) && body.errors.length
+            ? body.errors[0].message
+            : body?.message || "Tải lên thất bại";
+        setUploadError(message);
+        return;
+      }
+
+      setUploadSuccess(true);
+      setTimeout(() => {
+        onClose();
+      }, 800);
+    } catch {
+      setUploadError("Không thể kết nối tới máy chủ");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleDownloadTemplate() {
+    const response = await fetch(`${API_URL}/imports/template`);
+    const blob = await response.blob();
+
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "employee_import_template_v1.xlsx";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  }
 
   if (!open) return null;
 
@@ -148,9 +210,9 @@ export default function ImportModal({
                   e.target.files &&
                   e.target.files[0]
                 ) {
-                  setSelectedFile(
-                    e.target.files[0]
-                  );
+                  const file = e.target.files[0];
+                  setSelectedFile(file);
+                  handleUpload(file);
                 }
               }}
             />
@@ -163,13 +225,29 @@ export default function ImportModal({
             </button>
 
             {selectedFile ? (
-              <div className="mt-4 flex items-center gap-2 text-sm font-medium text-gray-700">
-                <FileSpreadsheet
-                  size={18}
-                  className="text-green-600"
-                />
+              <div className="mt-4 flex flex-col items-center gap-1">
+                <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
+                  <FileSpreadsheet
+                    size={18}
+                    className="text-green-600"
+                  />
 
-                {selectedFile.name}
+                  {selectedFile.name}
+                </div>
+
+                {uploading ? (
+                  <p className="text-xs text-gray-500">
+                    Đang tải lên...
+                  </p>
+                ) : uploadSuccess ? (
+                  <p className="text-xs text-green-600">
+                    Tải lên thành công.
+                  </p>
+                ) : uploadError ? (
+                  <p className="text-xs text-red-600">
+                    {uploadError}
+                  </p>
+                ) : null}
               </div>
             ) : (
               <p className="mt-4 text-xs text-gray-400">
@@ -187,6 +265,8 @@ export default function ImportModal({
         <div className="flex items-center justify-between border-t px-5 py-4">
 
           <button
+            type="button"
+            onClick={handleDownloadTemplate}
             className="text-sm font-medium text-violet-600 transition hover:text-red-900 cursor-pointer "
           >
             Tải xuống file mẫu

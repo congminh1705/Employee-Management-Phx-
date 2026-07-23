@@ -14,8 +14,7 @@ export default function EmployeesPage() {
 
   const {
     employees,
-    filteredEmployees,
-    paginatedEmployees,
+    total,
 
     keyword,
     department,
@@ -30,6 +29,9 @@ export default function EmployeesPage() {
     setDepartment,
     setSortBy,
     setCurrentPage,
+
+    loading,
+    error,
   } = useEmployees();
 
   const [openImport, setOpenImport] =
@@ -55,22 +57,30 @@ export default function EmployeesPage() {
           onDepartmentChange={setDepartment}
         />
 
-        <EmployeeStats
-          employees={employees}
-        />
+        <EmployeeStats />
 
-        <EmployeeTable
-          employees={paginatedEmployees}
-          sortBy={sortBy}
-          keyword={keyword}
-          currentPage={currentPage}
-          totalItems={filteredEmployees.length}
-          pageSize={pageSize}
-          onSortChange={setSortBy}
-          onKeywordChange={setKeyword}
-          onPageChange={setCurrentPage}
-          onPageSizeChange={setPageSize}
-        />
+        {error ? (
+          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-red-600 shadow-md">
+            {error}
+          </div>
+        ) : loading ? (
+          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-gray-500 shadow-md">
+            Đang tải dữ liệu...
+          </div>
+        ) : (
+          <EmployeeTable
+            employees={employees}
+            sortBy={sortBy}
+            keyword={keyword}
+            currentPage={currentPage}
+            totalItems={total}
+            pageSize={pageSize}
+            onSortChange={setSortBy}
+            onKeywordChange={setKeyword}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+          />
+        )}
 
         <ImportModal
           open={openImport}

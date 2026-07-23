@@ -119,7 +119,7 @@ export default function EmployeeTable({
         >
           <Search
             size={17}
-            className="cursor-pointer text-gray-500"
+            className="cursor-pointer text-gray-900"
             onClick={() =>
               setExpanded(true)
             }
@@ -141,7 +141,7 @@ export default function EmployeeTable({
                 }
               }}
               placeholder="Tìm kiếm..."
-              className="ml-2 w-full bg-transparent text-sm outline-none"
+              className="ml-2 w-full bg-transparent text-sm outline-none  text-gray-900"
             />
           )}
         </div>
@@ -186,10 +186,15 @@ export default function EmployeeTable({
 
         <tbody>
           {employees.map(
-            (employee) => {
+            (employee, index) => {
               const isWorking =
                 employee.status ===
                 "Đang làm việc";
+
+              const rowNumber =
+                (currentPage - 1) * pageSize +
+                index +
+                1;
 
               const fullName = `${employee.lastName} ${employee.firstName}`;
 
@@ -204,7 +209,7 @@ export default function EmployeeTable({
                   className="cursor-pointer border-t border-blue-100 text-sm text-gray-700 transition-colors hover:bg-blue-50"
                 >
                   <td className="px-5 py-3">
-                    {employee.id}
+                    {rowNumber}
                   </td>
 
                   <td className="px-5 py-3 font-medium text-gray-900">

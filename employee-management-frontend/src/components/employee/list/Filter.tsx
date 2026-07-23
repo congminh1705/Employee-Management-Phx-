@@ -1,5 +1,7 @@
 "use client";
 
+import { useDepartments } from "@/hooks/useDepartments";
+
 interface EmployeeFilterProps {
   department: string;
 
@@ -12,9 +14,11 @@ export default function EmployeeFilter({
   department,
   onDepartmentChange,
 }: EmployeeFilterProps) {
+  const { departments, loading, error } = useDepartments();
+
   return (
     <div className="space-y-3 p-3">
-      <div className="flex items-center">
+      <div className="flex items-center gap-2">
         <div className="flex items-center gap-1 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm text-gray-700 shadow-md">
           <span>Phòng ban:</span>
 
@@ -31,19 +35,25 @@ export default function EmployeeFilter({
               Tất cả
             </option>
 
-            <option value="Phòng dịch vụ">
-              Phòng dịch vụ
-            </option>
+            {loading && (
+              <option disabled>
+                Đang tải...
+              </option>
+            )}
 
-            <option value="Phòng nghiên cứu">
-              Phòng nghiên cứu
-            </option>
-
-            <option value="Phòng xe tự hành">
-              Phòng xe tự hành
-            </option>
+            {departments.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
           </select>
         </div>
+
+        {error && (
+          <span className="text-sm text-red-600">
+            {error}
+          </span>
+        )}
       </div>
     </div>
   );

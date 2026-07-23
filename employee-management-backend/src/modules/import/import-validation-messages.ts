@@ -1,0 +1,18 @@
+export const IMPORT_VALIDATION_MESSAGES = {
+  EMPLOYEE_CODE_REQUIRED: 'Mã nhân viên không được để trống',
+  LAST_NAME_REQUIRED: 'Họ và tên đệm không được để trống',
+  FIRST_NAME_REQUIRED: 'Tên không được để trống',
+  INVALID_GENDER: 'Giới tính không hợp lệ',
+  INVALID_EMAIL: 'Email không đúng định dạng',
+  INVALID_PHONE: 'Số điện thoại không đúng định dạng',
+  DEPARTMENT_NOT_FOUND: 'Phòng ban không tồn tại',
+  DUPLICATE_EMPLOYEE_CODE: 'Mã nhân viên đã tồn tại',
+  DUPLICATE_EMAIL: 'Email đã tồn tại',
+  DUPLICATE_PHONE: 'Số điện thoại đã tồn tại',
+  INVALID_DATE_OF_BIRTH: 'Ngày sinh không hợp lệ',
+  DATE_OF_BIRTH_IN_FUTURE: 'Ngày sinh không được lớn hơn ngày hiện tại',
+  INVALID_START_DATE: 'Ngày bắt đầu làm việc không hợp lệ',
+  START_DATE_BEFORE_BIRTH: 'Ngày bắt đầu làm việc phải sau ngày sinh',
+  UNSUPPORTED_VALUE: 'Giá trị không hợp lệ',
+  UNKNOWN_ERROR: 'Lỗi xác thực dữ liệu',
+} as const;

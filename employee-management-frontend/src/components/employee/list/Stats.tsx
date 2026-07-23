@@ -1,26 +1,19 @@
-import { Employee } from "@/types/employee";
+"use client";
 
-interface Props {
-  employees: Employee[];
-}
+import { useEmployeeStats } from "@/hooks/useEmployeeStats";
 
-export default function EmployeeStats({
-  employees,
-}: Props) {
-  const total = employees.length;
+export default function EmployeeStats() {
+  const { stats, loading, error } = useEmployeeStats();
 
-  const active = employees.filter(
-    (employee) =>
-      employee.status ===
-      "Đang làm việc"
-  ).length;
+  if (error) {
+    return (
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-red-600 shadow-md">
+        {error}
+      </div>
+    );
+  }
 
-  const inactive =
-    employees.filter(
-      (employee) =>
-        employee.status ===
-        "Đã nghỉ việc"
-    ).length;
+  const show = (value: number) => (loading ? "..." : value);
 
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-md">
@@ -32,7 +25,7 @@ export default function EmployeeStats({
             </p>
 
             <h3 className="mt-2 text-2xl font-semibold text-gray-900">
-              {total}
+              {show(stats.total)}
             </h3>
           </div>
         </div>
@@ -44,7 +37,7 @@ export default function EmployeeStats({
             </p>
 
             <h3 className="mt-2 text-2xl font-semibold text-green-800">
-              {active}
+              {show(stats.active)}
             </h3>
           </div>
         </div>
@@ -56,7 +49,7 @@ export default function EmployeeStats({
             </p>
 
             <h3 className="mt-2 text-2xl font-semibold text-red-800">
-              {inactive}
+              {show(stats.inactive)}
             </h3>
           </div>
         </div>

@@ -4,23 +4,23 @@ export type ImportStatus =
   | "pending";
 
 export interface ImportHistoryType {
-  id: number;
+  id: string;
 
-  code: string;
+  employeeCode: string;
 
-  description: string;
+  lastName: string;
 
-  month: string;
+  firstName: string;
 
-  accountingDate: string;
+  department: string;
 
-  voucher: string;
+  email: string;
+
+  phone: string;
+
+  address: string;
 
   status: ImportStatus;
 
-  amountIn: number;
-
-  amountOut: number;
-
-  note?: string;
+  note?: string | null;
 }

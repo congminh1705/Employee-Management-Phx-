@@ -1,144 +1,149 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Employee } from "@/types/employee";
-import { useQuery } from "@apollo/client/react";
-import { GET_EMPLOYEES } from "@/graphql/employee/queries";
+import { genderCodeToLabel } from "@/utils/employee";
 
-export function useEmployees() {
-const {
-  data,
-  loading,
-  error,
-  refetch,
-} = useQuery(GET_EMPLOYEES);
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5001";
 
-const employees =
-  (data as any)?.allEmployees?.nodes ?? [];
-  
- /* interface GetEmployeesResponse {
-  allEmployees: {
-    nodes: Employee[];
+
+interface EmployeeApiRow {
+  id: string;
+  employee_code: string;
+  first_name: string;
+  last_name: string;
+  gender: number | null;
+  date_of_birth: string | null;
+  start_date: string | null;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
+  status: number;
+  department_id: string | null;
+  department_name: string | null;
+}
+
+
+function mapEmployee(row: EmployeeApiRow): Employee {
+  return {
+    id: row.id,
+    firstName: row.first_name,
+    lastName: row.last_name,
+    birthDate: row.date_of_birth ?? "",
+    gender: genderCodeToLabel(row.gender),
+    startDate: row.start_date ?? "",
+    employeeCode: row.employee_code,
+    phone: row.phone ?? "",
+    address: row.address ?? "",
+    department: row.department_name ?? "",
+    email: row.email ?? "",
+    status: row.status === 1 ? "Đang làm việc" : "Đã nghỉ việc",
   };
 }
 
-const { data, loading, error, refetch } =
-  useQuery<GetEmployeesResponse>(
-    GET_EMPLOYEES
-  );
+export function useEmployees() {
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-const employees =
-  data?.allEmployees?.nodes ?? [];*/
-  
-  const [keyword, setKeyword] =
-    useState("");
+  const [keyword, setKeywordState] = useState("");
+  const [department, setDepartmentState] = useState("all");
+  const [sortBy, setSortByState] = useState("newest");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSizeState] = useState(10);
 
-  const [department, setDepartment] =
-    useState("all");
 
-  const [sortBy, setSortBy] =
-    useState("newest");
+  const setKeyword = useCallback((value: string) => {
+    setKeywordState(value);
+    setCurrentPage(1);
+  }, []);
 
-  const [currentPage, setCurrentPage] =
-    useState(1);
+  const setDepartment = useCallback((value: string) => {
+    setDepartmentState(value);
+    setCurrentPage(1);
+  }, []);
 
-  const [pageSize, setPageSize] =
-    useState(10);
+  const setSortBy = useCallback((value: string) => {
+    setSortByState(value);
+    setCurrentPage(1);
+  }, []);
 
-  const filteredEmployees = useMemo(() => {
-    let result = [...employees];
+  const setPageSize = useCallback((value: number) => {
+    setPageSizeState(value);
+    setCurrentPage(1);
+  }, []);
 
-    if (department !== "all") {
-      result = result.filter(
-        (employee) =>
-          employee.department?.name ===
-          department
-      );
-    } 
+  useEffect(() => {
+    const controller = new AbortController();
 
-    if (keyword.trim()) {
-      const search =
-        keyword.toLowerCase();
+    async function load() {
+      setLoading(true);
+      setError(null);
 
-      result = result.filter(
-        (employee) => {
-          const fullName = `${employee.lastName} ${employee.firstName}`;
+      const params = new URLSearchParams();
+      if (keyword.trim()) params.set("keyword", keyword.trim());
+      if (department !== "all") params.set("department", department);
+      
+      params.set("sortBy", "employee_code");
+      params.set("sortDirection", sortBy === "oldest" ? "ASC" : "DESC");
+      params.set("page", String(currentPage));
+      params.set("pageSize", String(pageSize));
 
-          return (
-            fullName
-              .toLowerCase()
-              .includes(search) ||
-            employee.employeeCode
-              .toLowerCase()
-              .includes(search) ||
-            employee.email
-              .toLowerCase()
-              .includes(search)
+      try {
+        const response = await fetch(
+          `${API_URL}/employees?${params.toString()}`,
+          { signal: controller.signal }
+        );
+
+        const body = await response.json();
+
+        if (!response.ok || !body?.success) {
+          throw new Error(
+            body?.message || "Không thể tải danh sách nhân viên"
           );
         }
-      );
+
+        const rows: EmployeeApiRow[] = body.data ?? [];
+        setEmployees(rows.map(mapEmployee));
+        setTotal(body.pagination?.total ?? 0);
+      } catch (err) {
+        if ((err as { name?: string })?.name === "AbortError") return;
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Không thể tải danh sách nhân viên"
+        );
+        setEmployees([]);
+        setTotal(0);
+      } finally {
+        setLoading(false);
+      }
     }
 
-    result.sort((a, b) => {
-      if (sortBy === "newest") {
-        return b.employeeCode.localeCompare(a.employeeCode);
-      }
+    load();
 
-      return a.employeeCode.localeCompare(b.employeeCode);
-    });
-
-    return result;
-  }, [
-    employees,
-    keyword,
-    department,
-    sortBy,
-  ]);
-
-  const totalPages = Math.ceil(
-    filteredEmployees.length /
-      pageSize
-  );
-
-  const paginatedEmployees =
-    useMemo(() => {
-      const start =
-        (currentPage - 1) *
-        pageSize;
-
-      return filteredEmployees.slice(
-        start,
-        start + pageSize
-      );
-    }, [
-      filteredEmployees,
-      currentPage,
-      pageSize,
-    ]);
+    return () => controller.abort();
+  }, [keyword, department, sortBy, currentPage, pageSize]);
 
   return {
     employees,
-    filteredEmployees,
-    paginatedEmployees,
+    total,
 
     keyword,
     department,
     sortBy,
+    currentPage,
+    pageSize,
 
     setKeyword,
     setDepartment,
     setSortBy,
-
-    currentPage,
     setCurrentPage,
-
-    pageSize,
     setPageSize,
-
-    totalPages,
 
     loading,
     error,
-    refetch,
   };
 }
